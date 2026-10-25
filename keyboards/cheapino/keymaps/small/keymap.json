@@ -60,15 +60,15 @@
       "CTL_BSPC", "SFT_SPC", "KC_RGUI", "KC_RALT", "ALT_TAB", "TO(_AL1)"
     ],
     [
-      "KC_RCTL", "DV_Q", "DV_W", "DV_E", "DV_T", "KC_I", "KC_STOP", "KC_UP", "KC_BSPC", "KC_ESC",
-      "KC_RSFT", "DV_A", "DV_S", "DV_D", "DV_G", "KC_H", "KC_LEFT", "KC_DOWN", "KC_RIGHT", "KC_ENT",
-      "KC_RALT", "DV_Z", "DV_X", "DV_C", "DV_B", "KC_N", "KC_RGUI", "KC_RALT", "C(DV_T)", "KC_M",
+      "KC_LCTL", "DV_Q", "DV_W", "DV_E", "DV_T", "KC_I", "KC_STOP", "KC_UP", "KC_BSPC", "KC_ESC",
+      "KC_LSFT", "DV_A", "DV_S", "DV_D", "DV_G", "KC_H", "KC_LEFT", "KC_DOWN", "KC_RIGHT", "KC_ENT",
+      "KC_LALT", "DV_Z", "DV_X", "DV_C", "DV_B", "KC_N", "KC_RGUI", "KC_RALT", "C(DV_T)", "KC_M",
       "LT(_NMG, DV_R)", "KC_SPACE", "KC_MPLY", "KC_MNXT", "ALT_TAB", "TO(_AL1)"
     ],
     [
-      "KC_RCTL", "KC_Q", "KC_W", "KC_E", "KC_T", "KC_I", "KC_STOP", "KC_UP", "KC_BSPC", "KC_ESC",
-      "KC_RSFT", "KC_A", "KC_S", "KC_D", "KC_G", "KC_H", "KC_LEFT", "KC_DOWN", "KC_RIGHT", "KC_ENT",
-      "KC_RALT", "KC_Z", "KC_X", "KC_C", "KC_B", "KC_N", "KC_RGUI", "KC_RALT", "C(KC_T)", "KC_M",
+      "KC_LCTL", "KC_Q", "KC_W", "KC_E", "KC_T", "KC_I", "KC_STOP", "KC_UP", "KC_BSPC", "KC_ESC",
+      "KC_LSFT", "KC_A", "KC_S", "KC_D", "KC_G", "KC_H", "KC_LEFT", "KC_DOWN", "KC_RIGHT", "KC_ENT",
+      "KC_LALT", "KC_Z", "KC_X", "KC_C", "KC_B", "KC_N", "KC_RGUI", "KC_RALT", "C(KC_T)", "KC_M",
       "LT(_NMGQ, KC_R)", "KC_SPACE", "KC_MPLY", "KC_MNXT", "ALT_TAB", "TO(_AL1)"
     ],
     [
