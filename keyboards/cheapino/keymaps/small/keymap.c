@@ -58,6 +58,32 @@ static void cheapino_rgb_status_sync(void) {
     cheapino_rgb_status_sync_from(layer_state);
 }
 
+/** True while game layers force swap off; previous flags kept for restore. */
+static bool game_swap_overridden;
+static bool saved_swap_lalt_lgui;
+static bool saved_swap_lctl_lgui;
+
+static bool cheapino_is_game_layer(layer_state_t layers) {
+    return layer_state_cmp(layers, _GAME) || layer_state_cmp(layers, _GAMQ) || layer_state_cmp(layers, _NMG) || layer_state_cmp(layers, _NMGQ);
+}
+
+/** Disable Mac Alt/Ctrl↔GUI swap on game layers so LCTL/LSFT/LALT send as-is. */
+static void cheapino_game_swap_sync(layer_state_t layers) {
+    if (cheapino_is_game_layer(layers)) {
+        if (!game_swap_overridden) {
+            saved_swap_lalt_lgui       = keymap_config.swap_lalt_lgui;
+            saved_swap_lctl_lgui       = keymap_config.swap_lctl_lgui;
+            keymap_config.swap_lalt_lgui = false;
+            keymap_config.swap_lctl_lgui = false;
+            game_swap_overridden       = true;
+        }
+    } else if (game_swap_overridden) {
+        keymap_config.swap_lalt_lgui = saved_swap_lalt_lgui;
+        keymap_config.swap_lctl_lgui = saved_swap_lctl_lgui;
+        game_swap_overridden         = false;
+    }
+}
+
 #ifdef CHEAPINO_BOOT_LED_DIAG
 static bool cheapino_boot_diag_done;
 #endif
@@ -104,6 +130,7 @@ layer_state_t layer_state_set_user(layer_state_t state) {
         return state;
     }
 #endif
+    cheapino_game_swap_sync(state);
     cheapino_rgb_status_sync_from(state);
     return state;
 }
@@ -343,6 +370,12 @@ void leader_end_user(void) {
         keymap_config.swap_lalt_lgui = !keymap_config.swap_lalt_lgui;
         keymap_config.swap_lctl_lgui = !keymap_config.swap_lctl_lgui;
         eeconfig_update_keymap(&keymap_config);
+        if (game_swap_overridden) {
+            saved_swap_lalt_lgui         = keymap_config.swap_lalt_lgui;
+            saved_swap_lctl_lgui         = keymap_config.swap_lctl_lgui;
+            keymap_config.swap_lalt_lgui = false;
+            keymap_config.swap_lctl_lgui = false;
+        }
         cheapino_rgb_status_sync();
     } else if (leader_sequence_one_key(OSL(_AL2))) {
         layer_on(_GAME);
