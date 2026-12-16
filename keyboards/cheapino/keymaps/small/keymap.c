@@ -58,27 +58,27 @@ static void cheapino_rgb_status_sync(void) {
     cheapino_rgb_status_sync_from(layer_state);
 }
 
-/** True while game layers force swap off; previous flags kept for restore. */
+/** True while game layers force Ctrl↔GUI swap off; previous flag kept for restore. */
 static bool game_swap_overridden;
-static bool saved_swap_lalt_lgui;
 static bool saved_swap_lctl_lgui;
+
+static inline bool is_mac(void) {
+    return keymap_config.swap_lctl_lgui;
+}
 
 static bool cheapino_is_game_layer(layer_state_t layers) {
     return layer_state_cmp(layers, _GAME) || layer_state_cmp(layers, _GAMQ) || layer_state_cmp(layers, _NMG) || layer_state_cmp(layers, _NMGQ);
 }
 
-/** Disable Mac Alt/Ctrl↔GUI swap on game layers so LCTL/LSFT/LALT send as-is. */
+/** Disable Mac Ctrl↔GUI swap on game layers so LCTL/LSFT/LALT send as-is. */
 static void cheapino_game_swap_sync(layer_state_t layers) {
     if (cheapino_is_game_layer(layers)) {
         if (!game_swap_overridden) {
-            saved_swap_lalt_lgui       = keymap_config.swap_lalt_lgui;
-            saved_swap_lctl_lgui       = keymap_config.swap_lctl_lgui;
-            keymap_config.swap_lalt_lgui = false;
+            saved_swap_lctl_lgui         = keymap_config.swap_lctl_lgui;
             keymap_config.swap_lctl_lgui = false;
-            game_swap_overridden       = true;
+            game_swap_overridden         = true;
         }
     } else if (game_swap_overridden) {
-        keymap_config.swap_lalt_lgui = saved_swap_lalt_lgui;
         keymap_config.swap_lctl_lgui = saved_swap_lctl_lgui;
         game_swap_overridden         = false;
     }
@@ -94,11 +94,11 @@ void keyboard_post_init_user(void) {
     cheapino_boot_led_show(1);
 #endif
 
-    // Ensure RGUI is always GUI (never swapped with RALT).
+    // OS mode: only LCTL↔LGUI. Keep right mods and LALT unswapped.
     eeconfig_read_keymap(&keymap_config);
     keymap_config.swap_ralt_rgui = false;
     keymap_config.swap_rctl_rgui = false;
-    keymap_config.swap_lalt_lgui = true;
+    keymap_config.swap_lalt_lgui = false;
     keymap_config.swap_lctl_lgui = true;
     eeconfig_update_keymap(&keymap_config);
 
@@ -145,14 +145,21 @@ bool led_update_user(led_t led_state) {
     return true;
 }
 
-// Helper: send Alt+Tab (or Cmd+Tab when swap_lalt_lgui).
+// Helper: Alt+Tab on Win, Cmd+Tab on Mac (swap_lctl_lgui).
 static void tap_alt_tab(void) {
-    eeconfig_read_keymap(&keymap_config);
-    if (!keymap_config.swap_lalt_lgui) {
+    if (!is_mac()) {
         SEND_STRING(SS_DOWN(X_LALT) SS_TAP(X_TAB) SS_UP(X_LALT));
     } else {
         SEND_STRING(SS_DOWN(X_LGUI) SS_TAP(X_TAB) SS_UP(X_LGUI));
     }
+}
+
+static void register_app_switch_mod(void) {
+    register_code(is_mac() ? KC_LGUI : KC_LALT);
+}
+
+static void unregister_app_switch_mod(void) {
+    unregister_code(is_mac() ? KC_LGUI : KC_LALT);
 }
 
 enum {
@@ -277,13 +284,19 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             break;
         case SYS_U:
         case SYS_H:
+        case SYS_KC_H:
+        case SYS_KC_N:
         case SYSL_U:
+        case SYSL_KC_U:
             if (!record->event.pressed && intab) {
                 intab         = false;
                 last_keycode  = KC_TAB;
-                last_modifier = keymap_config.swap_lalt_lgui ? MOD_MASK_ALT : MOD_MASK_GUI;
-                unregister_code(keycode_config(KC_LALT));
-                layer_clear();
+                last_modifier = is_mac() ? MOD_MASK_GUI : MOD_MASK_ALT;
+                unregister_app_switch_mod();
+                // Drop nav overlays only — layer_clear() would wipe _QWT back to Dvorak.
+                layer_off(_SYSTAB);
+                layer_off(_SYSQ);
+                layer_off(_SYS);
                 return false;
             }
             break;
@@ -291,7 +304,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             if (record->event.pressed && !(MOD_BIT(KC_RCTL) & get_mods()) && !(MOD_BIT(KC_LSFT) & get_mods())) {
                 if (!intab) {
                     intab = true;
-                    register_code(keycode_config(KC_LALT));
+                    register_app_switch_mod();
                     tap_code16(KC_TAB);
                     return false;
                 }
@@ -306,16 +319,16 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             } else if (record->event.pressed) {
                 if (!intab) {
                     intab = true;
-                    register_code(keycode_config(KC_LGUI));
+                    register_app_switch_mod();
                     tap_code16(KC_TAB);
                 }
             }
             return false;
         case CPY_PST:
             if (record->tap.count && record->event.pressed) {
-                tap_code16(keymap_config.swap_lalt_lgui ? G(DV_C) : C(DV_C));
+                tap_code16(is_mac() ? G(DV_C) : C(DV_C));
             } else if (record->event.pressed) {
-                tap_code16(keymap_config.swap_lalt_lgui ? G(DV_V) : C(DV_V));
+                tap_code16(is_mac() ? G(DV_V) : C(DV_V));
             }
             return false;
         case KC_LCTL:
@@ -325,14 +338,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             break;
         case ALT_TAB:
             if (record->event.pressed) {
-                if (!keymap_config.swap_lalt_lgui) {
+                if (!is_mac()) {
                     SEND_STRING(SS_DOWN(X_LALT));
                 } else {
                     SEND_STRING(SS_DOWN(X_LGUI));
                 }
                 SEND_STRING(SS_TAP(X_TAB));
             } else {
-                if (!keymap_config.swap_lalt_lgui) {
+                if (!is_mac()) {
                     SEND_STRING(SS_UP(X_LALT));
                 } else {
                     SEND_STRING(SS_UP(X_LGUI));
@@ -367,19 +380,19 @@ void leader_end_user(void) {
         eeconfig_read_keymap(&keymap_config);
         keymap_config.swap_ralt_rgui = false;
         keymap_config.swap_rctl_rgui = false;
-        keymap_config.swap_lalt_lgui = !keymap_config.swap_lalt_lgui;
+        keymap_config.swap_lalt_lgui = false;
         keymap_config.swap_lctl_lgui = !keymap_config.swap_lctl_lgui;
         eeconfig_update_keymap(&keymap_config);
         if (game_swap_overridden) {
-            saved_swap_lalt_lgui         = keymap_config.swap_lalt_lgui;
             saved_swap_lctl_lgui         = keymap_config.swap_lctl_lgui;
-            keymap_config.swap_lalt_lgui = false;
             keymap_config.swap_lctl_lgui = false;
         }
         cheapino_rgb_status_sync();
     } else if (leader_sequence_one_key(OSL(_AL2))) {
         layer_on(_GAME);
-    } else if (leader_sequence_one_key(DV_Q) || leader_sequence_one_key(KC_SPACE)) {
+    } else if (leader_sequence_one_key(KC_RALT)) {
+        layer_on(_GAMQ);
+    } else if (leader_sequence_one_key(DV_Q) || leader_sequence_one_key(KC_SPACE) || leader_sequence_one_key(SFT_SPC)) {
         layer_on(_QWT);
     } else if (leader_sequence_one_key(QK_LEAD)) {
         tap_code(KC_ESC);

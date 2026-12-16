@@ -19,6 +19,10 @@ enum cheapino_small_layers {
     _GAMQ,
     _NMG,
     _NMGQ,
+    _SYSQ, // SYSTAB-like nav for _QWT (Alt-Tab via XXX_TAB)
+    _SMLQ, // right-hand symbols for QWERTY OS
+    _SMRQ, // left-hand symbols for QWERTY OS
+    _AL2Q, // oneshot AL2 for QWERTY OS
 };
 
 #define XX_M LT(0, DV_M)
@@ -37,10 +41,10 @@ enum cheapino_small_layers {
 #define SFT_QUOT LSFT_T(DV_QUOT)
 #define CTL_COMM RCTL_T(DV_COMM)
 #define CTL_BSPC LCTL_T(MS_BTN1)
-#define ALT_DOT RALT_T(DV_DOT)
-#define GUI_P RGUI_T(DV_P)
-#define GUI_G RGUI_T(DV_G)
-#define ALT_C RALT_T(DV_C)
+#define GUI_DOT RGUI_T(DV_DOT)
+#define ALT_P RALT_T(DV_P)
+#define ALT_G RALT_T(DV_G)
+#define GUI_C RGUI_T(DV_C)
 #define CTL_R RCTL_T(DV_R)
 #define SMR_E LT(_SMR, DV_E)
 #define SML_T LT(_SML, DV_T)
@@ -51,12 +55,19 @@ enum cheapino_small_layers {
 #define FUN_A LT(_FUN, DV_A)
 #define FUN_KC_A LT(_FUN, KC_A)
 #define NUM_KC_O LT(_NUM, KC_O)
-#define SMR_KC_E LT(_SMR, KC_E)
-#define SYSL_KC_U LT(_SYSTAB, KC_U)
-#define SML_KC_H LT(_SML, KC_H)
+#define SMR_KC_E LT(_SMRQ, KC_E)
+#define SYSL_KC_U LT(_SYSQ, KC_U)
+#define SML_KC_T LT(_SMLQ, KC_T)
+#define SYS_KC_H LT(_SYS, KC_H)
+#define SYS_KC_N LT(_SYS, KC_N)
+#define SYS_KC_K LT(_SYS, KC_K)
+#define SFT_KC_SCLN LSFT_T(KC_SCLN)
 #define CTL_KC_COMM RCTL_T(KC_COMM)
-#define ALT_KC_DOT RALT_T(KC_DOT)
-#define GUI_KC_P RGUI_T(KC_P)
+#define GUI_KC_DOT RGUI_T(KC_DOT)
+#define ALT_KC_P RALT_T(KC_P)
+#define ALT_KC_G RALT_T(KC_G)
+#define GUI_KC_C RGUI_T(KC_C)
+#define CTL_KC_R RCTL_T(KC_R)
 
 enum custom_keycodes {
     REPEAT = SAFE_RANGE,

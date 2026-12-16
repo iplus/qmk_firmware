@@ -2,6 +2,9 @@
 
 #pragma once
 
+// _AL2Q pushes layer count past 16.
+#define LAYER_STATE_32BIT
+
 // LED off by default; cheapino.c skips startup RGB dance when this is set.
 #undef RGBLIGHT_DEFAULT_VAL
 #define RGBLIGHT_DEFAULT_VAL 0

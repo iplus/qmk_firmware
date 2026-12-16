@@ -7,3 +7,5 @@ LEADER_ENABLE = yes
 UNICODE_ENABLE = yes
 SEND_STRING_ENABLE = yes
 CONSOLE_ENABLE = no
+# BIOS/UEFI often ignore NKRO bitmap reports; Ferris works there on 6KRO.
+NKRO_ENABLE = no
